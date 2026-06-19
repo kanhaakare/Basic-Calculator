@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Calculator</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="calculator-wrapper">
+            <div class="calculator">
+                <div class="header">
+                    <div class="header-left">
+                        <button class="header-btn history-btn" onclick="toggleHistoryModal()" title="Show History">📋</button>
+                        <button class="header-btn converter-btn" onclick="toggleConverter()" title="Unit Converter">🔄</button>
+                    </div>
+                    <!-- title removed per request -->
+                    <div class="header-right">
+                        <button class="header-btn" onclick="toggleScientific()" title="Scientific Mode">ƒ(x)</button>
+                        <button class="header-btn" onclick="toggleMinimize()" title="Minimize">−</button>
+                        <button class="theme-toggle" onclick="toggleTheme()" title="Toggle Dark Mode">🌓</button>
+                    </div>
+                </div>
+                
+                <div class="display">
+                    <input type="text" id="display" class="display-input" readonly placeholder="0">
+                    <p class="calculation-history" id="history"></p>
+                </div>
+                
+                <div class="scientific-buttons" id="scientificButtons" style="display: none;">
+                    <button class="btn sci-btn" onclick="appendNumber('3.14159')">π</button>
+                    <button class="btn sci-btn" onclick="appendNumber('2.71828')">e</button>
+                    <button class="btn sci-btn" onclick="scientificFunction('sin')">sin</button>
+                    <button class="btn sci-btn" onclick="scientificFunction('cos')">cos</button>
+                    <button class="btn sci-btn" onclick="scientificFunction('tan')">tan</button>
+                    <button class="btn sci-btn" onclick="scientificFunction('sqrt')">√</button>
+                    <button class="btn sci-btn" onclick="scientificFunction('log')">log</button>
+                    <button class="btn sci-btn" onclick="scientificFunction('ln')">ln</button>
+                    <button class="btn sci-btn" onclick="scientificFunction('exp')">e^x</button>
+                    <button class="btn sci-btn" onclick="appendOperator('^')">x^y</button>
+                    <button class="btn sci-btn" onclick="scientificFunction('factorial')">!</button>
+                    <button class="btn sci-btn" onclick="scientificFunction('reciprocal')">1/x</button>
+                    <button class="btn func-btn" onclick="appendNumber('.')">.</button>
+                </div>
+
+                <div class="buttons" id="normalButtons">
+                    <button class="btn func-btn" onclick="clearDisplay()">C</button>
+                    <button class="btn func-btn" onclick="deleteLast()">DEL</button>
+                    <button class="btn func-btn" onclick="appendOperator('/')">/</button>
+                    <button class="btn func-btn" onclick="appendOperator('*')">×</button>
+                    
+                    <button class="btn" onclick="appendNumber('7')">7</button>
+                    <button class="btn" onclick="appendNumber('8')">8</button>
+                    <button class="btn" onclick="appendNumber('9')">9</button>
+                    <button class="btn func-btn" onclick="appendOperator('-')">−</button>
+                    
+                    <button class="btn" onclick="appendNumber('4')">4</button>
+                    <button class="btn" onclick="appendNumber('5')">5</button>
+                    <button class="btn" onclick="appendNumber('6')">6</button>
+                    <button class="btn func-btn" onclick="appendOperator('+')">+</button>
+                    
+                    <button class="btn" onclick="appendNumber('1')">1</button>
+                    <button class="btn" onclick="appendNumber('2')">2</button>
+                    <button class="btn" onclick="appendNumber('3')">3</button>
+                    <button class="btn func-btn" onclick="appendNumber('.')">.</button>
+                    
+                    <button class="btn zero-btn" onclick="appendNumber('0')">0</button>
+                    <button class="btn equals-btn" onclick="calculate()">=</button>
+                </div>
+
+                <div class="memory-section">
+                    <button class="mem-btn" onclick="memoryAdd()" title="M+">M+</button>
+                    <button class="mem-btn" onclick="memorySub()" title="M-">M−</button>
+                    <button class="mem-btn" onclick="memoryRecall()" title="MR">MR</button>
+                    <button class="mem-btn" onclick="memoryClear()" title="MC">MC</button>
+                    <span class="memory-display" id="memoryDisplay"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- History Modal -->
+        <div class="modal" id="historyModal">
+            <div class="modal-content history-modal-content">
+                <div class="modal-header">
+                    <h2>Calculation History</h2>
+                    <button class="close-btn" onclick="toggleHistoryModal()">✕</button>
+                </div>
+                <div class="modal-body">
+                    <div class="history-list-modal" id="historyListModal"></div>
+                </div>
+                <div class="modal-footer">
+                    <button class="modal-btn clear-btn" onclick="clearHistory()">Clear History</button>
+                    <button class="modal-btn" onclick="toggleHistoryModal()">Close</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Unit Converter Modal -->
+        <div class="modal" id="converterModal">
+            <div class="modal-content converter-modal-content">
+                <div class="modal-header">
+                    <h2>Unit Converter</h2>
+                    <button class="close-btn" onclick="toggleConverter()">✕</button>
+                </div>
+                <div class="modal-body">
+                    <div class="converter-section">
+                        <label>Conversion Type:</label>
+                        <select id="converterType" onchange="updateConverterType()">
+                            <option value="length">Length (km, m, cm, mm, mile, yard, foot, inch)</option>
+                            <option value="weight">Weight (kg, g, lb, oz)</option>
+                            <option value="temperature">Temperature (°C, °F, K)</option>
+                            <option value="volume">Volume (L, ml, gal, pt)</option>
+                        </select>
+                    </div>
+                    <div class="converter-inputs">
+                        <div class="converter-group">
+                            <label>From:</label>
+                            <input type="number" id="converterFrom" placeholder="Enter value" oninput="convertUnit()">
+                            <select id="unitFrom" onchange="convertUnit()"></select>
+                        </div>
+                        <div class="converter-group">
+                            <label>To:</label>
+                            <input type="text" id="converterTo" readonly placeholder="Result">
+                            <select id="unitTo" onchange="convertUnit()"></select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="modal-btn" onclick="toggleConverter()">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
